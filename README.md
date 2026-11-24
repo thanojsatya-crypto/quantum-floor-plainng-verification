@@ -1,7 +1,7 @@
-# Quantum-Assisted Macro Floorplanning & Physical Verification
-**Target Process:** SkyWater 130nm (`sky130A`)  
-**EDA Flow:** OpenLane 2 Classic + Qiskit QAOA / QUBO Formulation  
-**Project Category:** Physical Design (PD) & Quantum Electronic Design Automation (Q-EDA)
+# Q-Floorplan: QAOA and QUBO for VLSI Physical Design Optimization
+**Process Technology:** SkyWater 130nm (`sky130A`)  
+**EDA Flow:** OpenLane 2 Classic + Qiskit QAOA / QUBO Optimization  
+**Project Category:** Quantum Computing (Q-EDA) & VLSI Physical Design (PD)
 
 ---
 
@@ -115,3 +115,4 @@ Inspect the GDSII layout streams in `artifacts/` using **KLayout**:
 ```bash
 klayout artifacts/logicfoundry_physical_shell.gds
 ```
+

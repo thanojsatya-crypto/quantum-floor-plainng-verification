@@ -1,5 +1,6 @@
-# The Complete Beginner's Guide to Physical Design & Quantum EDA
-**Project:** Quantum-Assisted Macro Floorplanning & Physical Verification  
+# Q-Floorplan: QAOA and QUBO for VLSI Physical Design Optimization
+## A Complete Beginner's Guide to Physical Design & Quantum EDA
+**Project:** Q-Floorplan  
 **Process Technology:** SkyWater 130nm (`sky130A`) Open-Source PDK  
 **Target Flow:** OpenLane 2 Classic + Qiskit QAOA / QUBO Optimization
 

@@ -67,17 +67,18 @@ $$\min \mathcal{H} = H_{\text{wire}} + \lambda_{\text{alloc}} H_{\text{alloc}} +
 Binary variables are mapped to Pauli-$Z$ spin operators ($q_i = \frac{I - Z_i}{2}$), yielding:
 $$H_{\text{Ising}} = \text{offset} + \sum_{i} h_i Z_i + \sum_{i < j} J_{ij} Z_i Z_j$$
 
-* **QAOA Settings:** Depth $p = 1$, Hadamard superposition, $R_z / R_{zz}$ cost unitary, $R_x$ mixer unitary, executed on Qiskit `AerSimulator` with **1,024 shots**.
+* **QAOA Settings & Scope:** Depth $p = 1$ (fixed parameters, no classical optimizer loop), Hadamard superposition, $R_z / R_{zz}$ cost unitary, $R_x$ mixer unitary, executed on Qiskit `AerSimulator` with **1,024 shots**.
+  * The 4-qubit `AerSimulator` run demonstrates **end-to-end pipeline execution** (not optimization quality—the distribution is nearly flat, e.g., `|1100>` at 116 counts vs. `|1010>` at 114 counts).
 * **Scalability Limit:** The variable count scales as $O(M \cdot N^2)$ (macros $\times$ grid sites), and $H_{\text{wire}}$ is quadratic in both.
-  * **Largest QUBO instance built:** **108 qubits** (3 macros on a $7 \times 7$ grid).
+  * **Largest QUBO instance built (not executed on QAOA):** **108 qubits** (3 macros on a $7 \times 7$ grid).
   * **Largest Qiskit `AerSimulator` circuit executed:** **4 qubits** (small subproblem proof-of-concept). Classical simulators cannot execute 50–108 qubit QAOA circuits directly, and NISQ hardware introduces gate noise.
 
 ---
 
-## 3. Classical Baseline & Silicon Signoff Results
+## 3. Classical Baseline & OpenLane Flow Results
 
-* **Classical Baseline:** Simulated annealing is a strong classical heuristic for floorplanning. On our small 2-macro and 3-macro QUBO instances, simulated annealing achieved **0 DRC violations** and **45.0 µm** (2-macro) / **225.0 µm** (3-macro) HPWL.
-* **OpenLane 2 SkyWater 130nm Signoff (`artifacts/`):** Using OpenLane's default standard-cell placement, `quantum_sifter_core.v` achieved **0 Magic/KLayout DRC errors**, **0 Netgen LVS mismatches**, **49 standard cells**, **$207.70\,\mu\text{m}^2$** cell area, **$340\,\mu\text{m}$** routed wirelength, and **$+4.775\,\text{ns}$** nominal setup slack.
+* **Classical Baseline (Python Geometric Checker):** Simulated annealing is a strong classical heuristic for floorplanning. On the 2-macro QUBO instance (50 variables), simulated annealing achieved **45.0 µm** HPWL with **0 geometric overlap/boundary violations** in our Python checker (not a foundry signoff tool).
+* **OpenLane 2 SkyWater 130nm Flow (`artifacts/`):** Using OpenLane's default standard-cell placement (not the quantum optimizer's placement), `quantum_sifter_core.v` achieved **0 Magic/KLayout DRC errors**, **0 Netgen LVS mismatches**, **49 standard cells**, **$207.70\,\mu\text{m}^2$** cell area, **$340\,\mu\text{m}$** routed wirelength, and **$+4.775\,\text{ns}$** nominal setup slack. `quantum_alu_8bit_core.v` passed **64 sampled simulation vectors** (not exhaustive verification).
 
 ---
 

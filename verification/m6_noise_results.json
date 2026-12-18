@@ -1,0 +1,27 @@
+[
+  {
+    "error_rate": 0.0,
+    "feasibility_pct": 14.16,
+    "opt_shots": 16
+  },
+  {
+    "error_rate": 0.001,
+    "feasibility_pct": 12.6,
+    "opt_shots": 15
+  },
+  {
+    "error_rate": 0.005,
+    "feasibility_pct": 7.42,
+    "opt_shots": 21
+  },
+  {
+    "error_rate": 0.01,
+    "feasibility_pct": 6.35,
+    "opt_shots": 43
+  },
+  {
+    "error_rate": 0.02,
+    "feasibility_pct": 4.49,
+    "opt_shots": 21
+  }
+]

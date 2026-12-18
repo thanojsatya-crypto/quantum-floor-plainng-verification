@@ -1,0 +1,7 @@
+﻿
+  python verification/m0_m1_baselines.py
+  python verification/m2_encoding_comparison.py
+  python verification/m3_qaoa_depth_sweep.py
+  python verification/m4_m5_budget_and_scaling.py
+  python verification/m6_noise_model.py
+

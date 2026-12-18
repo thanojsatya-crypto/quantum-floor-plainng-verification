@@ -164,6 +164,8 @@ python verification/quantum_vs_classical_benchmark.py
 | `Inst5_4x2` | $4 \times 2$ | 16 | $20.0\,\mu\text{m}$ | $20.0\,\mu\text{m}$ ($15.95\,\text{ms}$) | $20.0\,\mu\text{m}$ ($16.25\,\text{ms}$) |
 
 ### M4: Fixed-Budget Comparison (`Inst3_2x2`, 8 Qubits, 1,024 Evaluations/Shots)
+All three methods tie at $15.0\,\mu\text{m}$ on this 8-qubit instance, so this fixed-budget check does not separate them.
+
 | Method | Best Legal HPWL | Approx. Ratio |
 | :--- | :--- | :--- |
 | Random (`1,024` samples) | $15.0\,\mu\text{m}$ | $1.000$ |
@@ -171,6 +173,7 @@ python verification/quantum_vs_classical_benchmark.py
 | QAOA $p=3$ (`1,024` shots) | $15.0\,\mu\text{m}$ | $1.000$ |
 
 ### M6: Depolarizing Noise Impact on $p=3$ QAOA (8 Qubits, 1,024 Shots, `seed=42`)
+*Note: This noise sweep is from a single seed (`seed=42`); while feasibility degrades monotonically, the legal $15.0\,\mu\text{m}$ shot counts do not follow a monotonic trend.*
 | 1Q / 2Q Error Rate | Feasibility (%) | Legal $15.0\,\mu\text{m}$ Shots |
 | :--- | :--- | :--- |
 | `0.000` | $14.16\%$ | $16/1024$ |

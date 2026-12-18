@@ -162,3 +162,19 @@ python verification/quantum_vs_classical_benchmark.py
 | `Inst3_2x2` | $2 \times 2$ | 8 | $15.0\,\mu\text{m}$ | $15.0\,\mu\text{m}$ ($8.59\,\text{ms}$) | $15.0\,\mu\text{m}$ ($9.84\,\text{ms}$) |
 | `Inst4_3x2` | $3 \times 2$ | 12 | $15.0\,\mu\text{m}$ | $15.0\,\mu\text{m}$ ($11.21\,\text{ms}$) | $15.0\,\mu\text{m}$ ($10.23\,\text{ms}$) |
 | `Inst5_4x2` | $4 \times 2$ | 16 | $20.0\,\mu\text{m}$ | $20.0\,\mu\text{m}$ ($15.95\,\text{ms}$) | $20.0\,\mu\text{m}$ ($16.25\,\text{ms}$) |
+
+### M4: Fixed-Budget Comparison (`Inst3_2x2`, 8 Qubits, 1,024 Evaluations/Shots)
+| Method | Best Legal HPWL | Approx. Ratio |
+| :--- | :--- | :--- |
+| Random (`1,024` samples) | $15.0\,\mu\text{m}$ | $1.000$ |
+| SA (`1,024` steps) | $15.0\,\mu\text{m}$ | $1.000$ |
+| QAOA $p=3$ (`1,024` shots) | $15.0\,\mu\text{m}$ | $1.000$ |
+
+### M6: Depolarizing Noise Impact on $p=3$ QAOA (8 Qubits, 1,024 Shots, `seed=42`)
+| 1Q / 2Q Error Rate | Feasibility (%) | Legal $15.0\,\mu\text{m}$ Shots |
+| :--- | :--- | :--- |
+| `0.000` | $14.16\%$ | $16/1024$ |
+| `0.001` | $12.60\%$ | $15/1024$ |
+| `0.005` | $7.42\%$ | $21/1024$ |
+| `0.010` | $6.35\%$ | $43/1024$ |
+| `0.020` | $4.49\%$ | $21/1024$ |

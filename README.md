@@ -1,4 +1,4 @@
-# Quantum Floorplanning for VLSI Physical Design Optimization
+# Quantum Floorplanning for VLSI Physical Design: QUBO/QAOA Formulation and Benchmark
 **Subtitle:** A QUBO/QAOA formulation benchmarked against exact and classical solvers on small instances, with a scaling analysis of qubit and classical costs.  
 **Process Technology:** SkyWater 130nm (`sky130A`) | **EDA Flow:** OpenLane 2 Classic + Qiskit (`AerSimulator`) + SciPy (`milp`, `COBYLA`)
 

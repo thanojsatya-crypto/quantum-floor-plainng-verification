@@ -156,6 +156,8 @@ python verification/quantum_vs_classical_benchmark.py
 * **Cost & Scaling:** Classical SA scaled smoothly to 30 macros on a $10 \times 10$ grid in $17.49\,\text{s}$ (`m4_m5_budget_and_scaling.py`). One-hot QUBO at 30 macros requires $3,000$ qubits ($2^{3000} \times 16\,\text{B}$ statevector memory). Binary coordinate encoding (`m2_encoding_comparison.py`) reduces qubit count by **$33.3\%$** (`Inst2_3x1`, $3 \times 1$ grid: $6 \to 4$ qubits) up to **$83.3\%$** (`Bench_7x7`, $7 \times 7$ core with $2 \times 2$ macros: $108 \to 18$ qubits) at the cost of higher-order interactions.
 * **Verdict:** On all tested instances, classical SA and Exact ILP are faster and more reliable than QAOA. **No quantum speedup is demonstrated.** The value of the study is a reproducible, end-to-end benchmark of QUBO/QAOA feasibility, depth sensitivity, noise degradation, and scaling limits against exact classical baselines.
 
+*Exact Opt: brute-force enumeration over all $2^n$ bitstrings (practical up to ~16–20 qubits), cross-checked with Exact ILP (`scipy.optimize.milp`).*
+
 | Instance | Grid | Qubits | Exact Opt (HPWL) | SA HPWL | ILP HPWL |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `Inst1_2x1` | $2 \times 1$ | 4 | $10.0\,\mu\text{m}$ | $10.0\,\mu\text{m}$ ($4.81\,\text{ms}$) | $10.0\,\mu\text{m}$ ($24.09\,\text{ms}$) |

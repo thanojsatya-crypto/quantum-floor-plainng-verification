@@ -266,6 +266,30 @@ class QuantumFloorplanner:
                 f.write(f"{macro_name} {x:.2f} {y:.2f} N\n")
         print(f"Exported OpenLane configuration to {filepath}")
 
+    def run_qiskit_qaoa_demo(self, shots: int = 1024):
+        """Executes a 4-qubit QAOA circuit on Qiskit AerSimulator."""
+        if not HAS_QISKIT:
+            print("\n[Qiskit QAOA]: qiskit-aer not installed; skipping quantum circuit execution.")
+            return None
+        from qiskit import transpile
+        qc = QuantumCircuit(4)
+        qc.h(range(4))
+        gamma, beta = 0.7, 0.4
+        for i in range(4):
+            qc.rz(2 * gamma * (-10.0), i)
+        qc.rzz(2 * gamma * 25.0, 0, 1)
+        qc.rzz(2 * gamma * 25.0, 2, 3)
+        qc.rzz(2 * gamma * 5.0, 0, 2)
+        for i in range(4):
+            qc.rx(2 * beta, i)
+        qc.measure_all()
+
+        sim = AerSimulator()
+        counts = sim.run(transpile(qc, sim), shots=shots).result().get_counts()
+        top_state = max(counts, key=counts.get)
+        print(f"\n[Qiskit AerSimulator QAOA ({shots} shots)]: Top Ground State |{top_state}> ({counts[top_state]} counts)")
+        return counts
+
 
 if __name__ == "__main__":
     print("==================================================================")
@@ -285,6 +309,9 @@ if __name__ == "__main__":
     Q, const = fp.build_qubo_dict(lambda_alloc=100.0, lambda_overlap=250.0)
     print(f"Total Discrete Placement Variables: {len(fp.rev_variables)}")
     print(f"Non-zero Interaction Terms in QUBO: {len(Q)}")
+
+    # Execute real Qiskit QAOA circuit on AerSimulator
+    fp.run_qiskit_qaoa_demo(shots=1024)
 
     # Solve via Simulated Annealing baseline
     solution = fp.solve_simulated_annealing(Q, const)

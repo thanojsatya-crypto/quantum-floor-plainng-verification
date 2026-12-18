@@ -145,6 +145,7 @@ python verification/quantum_vs_classical_benchmark.py
 * **What I used (open-source tools):**
   * **Qiskit & Qiskit Aer (`AerSimulator`)** for building and simulating the QAOA circuits.
   * **SciPy (`COBYLA`, `milp`)** for optimizing $(\gamma, \beta)$ in QAOA and solving the exact ILP baseline.
+  * **OpenLane 2 Classic (Yosys, OpenROAD, Magic, KLayout, Netgen)** and **SkyWater 130nm PDK (`sky130A`)** for the default-placement RTL-to-GDSII flow.
 ---
 
 ## 7. Classical-vs-Quantum Comparison (M0–M6 Summary)

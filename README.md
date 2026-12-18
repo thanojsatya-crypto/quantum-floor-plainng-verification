@@ -122,3 +122,16 @@ python verification/qaoa_vs_sa_8qubit.py
 # Run 108-qubit 3-macro classical simulated annealing benchmark
 python verification/quantum_vs_classical_benchmark.py
 ```
+
+---
+
+## 6. What I Wrote vs. What I Used
+
+* **What I wrote:**
+  * The QUBO floorplanning formulation (`H_alloc`, `H_overlap`, `H_wire`) and Ising mapping (`q = (I - Z)/2`) in `code/quantum_floorplanner.py` and `code/qaoa_floorplan_circuit.py`.
+  * The Python geometric DRC/boundary checker and OpenLane `macro_placement.cfg` exporter.
+  * The 10-seed 8-qubit QAOA vs. Simulated Annealing vs. Random experiment (`verification/qaoa_vs_sa_8qubit.py`) and the classical RTL test designs (`source_for_testing/`).
+* **What I used (open-source tools):**
+  * **Qiskit & Qiskit Aer (`AerSimulator`)** for building and simulating the QAOA circuits.
+  * **SciPy (`COBYLA`)** for optimizing $(\gamma, \beta)$ in the 8-qubit QAOA experiment.
+  * **OpenLane 2 Classic (Yosys, OpenROAD, Magic, KLayout, Netgen)** and **SkyWater 130nm PDK (`sky130A`)** for the default-placement RTL-to-GDSII flow.

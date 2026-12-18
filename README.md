@@ -25,8 +25,13 @@ quantum-floorplanning-verification/
 │   └── qaoa_circuit_sample.py        # Parameterized Qiskit QAOA Ansatz circuit
 │
 ├── verification/              # Physical Verification & Comparative Benchmarks
-│   ├── qaoa_vs_sa_8qubit.py              # 10-seed 8-qubit QAOA vs. SA vs. Random experiment
+│   ├── qaoa_vs_sa_8qubit.py              # 10-seed 8-qubit QAOA (1 restart) vs. SA vs. Random
 │   ├── qaoa_vs_sa_8qubit_results.txt     # Raw 10-seed output table (seeds 0..9)
+│   ├── m0_m1_baselines.py                # 5-instance ground truth (4-16 qubits), SA, & Exact ILP
+│   ├── m2_encoding_comparison.py         # One-Hot vs. Binary Coordinate encoding
+│   ├── m3_qaoa_depth_sweep.py            # QAOA p=1,2,3 sweep (10 seeds, 3 restarts/seed)
+│   ├── m4_m5_budget_and_scaling.py       # Fixed-budget comparison & 2-to-30 macro scaling
+│   ├── m6_noise_model.py                 # Depolarizing noise model in AerSimulator
 │   ├── quantum_vs_classical_benchmark.py # 108-qubit 3-macro SA benchmark
 │   ├── macro_placement.cfg               # Exported macro placement directives (2 macros)
 │   └── macro_placement_alu8.cfg          # ALU placement, 3 blocks
@@ -73,7 +78,7 @@ $$H_{\text{Ising}} = \text{offset} + \sum_{i} h_i Z_i + \sum_{i < j} J_{ij} Z_i 
 * **Scalability Limit:** The variable count scales as $O(M \cdot N^2)$ (macros $\times$ grid sites), and $H_{\text{wire}}$ is quadratic in both.
   * **Largest QUBO instance built (not executed on QAOA):** **108 qubits** (3 macros of size $2 \times 2$ on a $7 \times 7$ core, giving $(7 - 2 + 1)^2 = 36$ valid sites per macro, $3 \times 36 = 108$).
   * **2-Macro SA instance (`code/quantum_floorplanner.py`):** **50 qubits** (2 macros of size $2 \times 2$ on a $6 \times 6$ core, giving $(6 - 2 + 1)^2 = 25$ valid sites per macro, $2 \times 25 = 50$).
-  * **Largest Qiskit `AerSimulator` circuit executed:** **4 qubits** (small subproblem proof-of-concept). Classical simulators cannot execute 50–108 qubit QAOA circuits directly, and NISQ hardware introduces gate noise.
+  * **Largest Qiskit `AerSimulator` circuit executed:** **8 qubits** (`Inst3_2x2` in `qaoa_vs_sa_8qubit.py`, `m3_qaoa_depth_sweep.py`, and `m6_noise_model.py`). Classical simulators cannot execute 50–108 qubit QAOA circuits directly, and NISQ hardware introduces gate noise.
 
 ---
 
@@ -115,8 +120,15 @@ pip install qiskit qiskit-aer
 # Run unified QUBO builder, 4-qubit fixed-parameter QAOA (AerSimulator), and DRC verifier (50-qubit 2-macro instance)
 python code/quantum_floorplanner.py
 
-# Run 8-qubit 10-seed QAOA (COBYLA) vs Simulated Annealing vs Random experiment
+# Run 8-qubit 10-seed QAOA (1 restart, COBYLA) vs Simulated Annealing vs Random
 python verification/qaoa_vs_sa_8qubit.py
+
+# Run M0-M6 milestone suite
+python verification/m0_m1_baselines.py
+python verification/m2_encoding_comparison.py
+python verification/m3_qaoa_depth_sweep.py
+python verification/m4_m5_budget_and_scaling.py
+python verification/m6_noise_model.py
 
 # Run 108-qubit 3-macro classical simulated annealing benchmark
 python verification/quantum_vs_classical_benchmark.py
@@ -138,6 +150,14 @@ python verification/quantum_vs_classical_benchmark.py
 ## 7. Classical-vs-Quantum Comparison (M0–M6 Summary)
 
 * **Representation:** Classical SA and Exact ILP (`scipy.optimize.milp`) operate directly on integer/binary coordinates. QAOA encodes the same problem as an Ising Hamiltonian ($h_i Z_i + J_{ij} Z_i Z_j$) and samples from a parameterized quantum state.
-* **Search:** Classical SA accepts or rejects moves via thermal probability and solved all 5 small instances (4–16 qubits) to the exact optimum in $4.8\text{--}16.0\,\text{ms}$ (`m0_m1_baselines.py`). QAOA amplifies low-energy bitstrings through cost and mixer layers: across 10 seeds on the 8-qubit instance (`m3_qaoa_depth_sweep.py`), increasing depth $p = 1 \to 2 \to 3$ (with 3 restarts/seed) improved mean feasibility from $10.89\% \to 14.82\% \to 16.63\%$. Under depolarizing gate noise (`m6_noise_model.py`), $p=3$ feasibility degraded from $14.16\%$ ($0\%$ noise) to $4.49\%$ ($2\%$ noise).
-* **Cost & Scaling:** Classical SA scaled smoothly to 30 macros on a $10 \times 10$ grid in $17.49\,\text{s}$ (`m4_m5_budget_and_scaling.py`). One-hot QUBO at 30 macros requires $3,000$ qubits ($2^{3000} \times 16\,\text{B}$ statevector memory), while binary coordinate encoding (`m2_encoding_comparison.py`) reduces qubit count by $33\%\text{--}83\%$ at the cost of higher-order interactions.
+* **Search:** Classical SA accepts or rejects moves via thermal probability and solved all 5 small instances (4–16 qubits) to the exact optimum in $4.8\text{--}16.0\,\text{ms}$ (`m0_m1_baselines.py`, table below). QAOA samples from a parameterized state; its legal-shot rate was low and varied across seeds. In Section 3 (`qaoa_vs_sa_8qubit.py`, **1 restart**), $p=1$ mean feasibility was $4.21\%$ (comparable to random's $4.79\%$). In `m3_qaoa_depth_sweep.py` (**best of 3 random restarts per seed**), mean feasibility rose from $10.89\%$ ($p=1$) to $14.82\%$ ($p=2$) to $16.63\%$ ($p=3$). Under depolarizing gate noise (`m6_noise_model.py`, single fixed-parameter $p=3$ circuit at `seed=42`), feasibility degraded from $14.16\%$ ($0\%$ noise) to $4.49\%$ ($2\%$ noise).
+* **Cost & Scaling:** Classical SA scaled smoothly to 30 macros on a $10 \times 10$ grid in $17.49\,\text{s}$ (`m4_m5_budget_and_scaling.py`). One-hot QUBO at 30 macros requires $3,000$ qubits ($2^{3000} \times 16\,\text{B}$ statevector memory). Binary coordinate encoding (`m2_encoding_comparison.py`) reduces qubit count by **$33.3\%$** (`Inst2_3x1`, $3 \times 1$ grid: $6 \to 4$ qubits) up to **$83.3\%$** (`Bench_7x7`, $7 \times 7$ core with $2 \times 2$ macros: $108 \to 18$ qubits) at the cost of higher-order interactions.
 * **Verdict:** On all tested instances, classical SA and Exact ILP are faster and more reliable than QAOA. **No quantum speedup is demonstrated.** The value of the study is a reproducible, end-to-end benchmark of QUBO/QAOA feasibility, depth sensitivity, noise degradation, and scaling limits against exact classical baselines.
+
+| Instance | Grid | Qubits | Exact Opt (HPWL) | SA HPWL | ILP HPWL |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `Inst1_2x1` | $2 \times 1$ | 4 | $10.0\,\mu\text{m}$ | $10.0\,\mu\text{m}$ ($4.81\,\text{ms}$) | $10.0\,\mu\text{m}$ ($24.09\,\text{ms}$) |
+| `Inst2_3x1` | $3 \times 1$ | 6 | $10.0\,\mu\text{m}$ | $10.0\,\mu\text{m}$ ($5.45\,\text{ms}$) | $10.0\,\mu\text{m}$ ($20.72\,\text{ms}$) |
+| `Inst3_2x2` | $2 \times 2$ | 8 | $15.0\,\mu\text{m}$ | $15.0\,\mu\text{m}$ ($8.59\,\text{ms}$) | $15.0\,\mu\text{m}$ ($9.84\,\text{ms}$) |
+| `Inst4_3x2` | $3 \times 2$ | 12 | $15.0\,\mu\text{m}$ | $15.0\,\mu\text{m}$ ($11.21\,\text{ms}$) | $15.0\,\mu\text{m}$ ($10.23\,\text{ms}$) |
+| `Inst5_4x2` | $4 \times 2$ | 16 | $20.0\,\mu\text{m}$ | $20.0\,\mu\text{m}$ ($15.95\,\text{ms}$) | $20.0\,\mu\text{m}$ ($16.25\,\text{ms}$) |

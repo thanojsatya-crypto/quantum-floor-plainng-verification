@@ -26,9 +26,11 @@ quantum-floorplanning-verification/
 │   └── qaoa_circuit_sample.py        # Parameterized Qiskit QAOA Ansatz circuit
 │
 ├── verification/              # Physical Verification & Comparative Benchmarks
-│   ├── quantum_vs_classical_benchmark.py # Simulated Annealing vs. QUBO ground-state benchmark
-│   ├── macro_placement.cfg          # Exported macro placement directives (2 macros)
-│   └── macro_placement_alu8.cfg     # Exported macro placement directives (3-macro 8-bit ALU)
+│   ├── qaoa_vs_sa_8qubit.py              # 10-seed 8-qubit QAOA vs. SA vs. Random experiment
+│   ├── qaoa_vs_sa_8qubit_results.txt     # Raw 10-seed output table (seeds 0..9)
+│   ├── quantum_vs_classical_benchmark.py # 108-qubit 3-macro SA benchmark
+│   ├── macro_placement.cfg               # Exported macro placement directives (2 macros)
+│   └── macro_placement_alu8.cfg          # ALU placement, 3 blocks
 │
 ├── source_for_testing/        # Synthesizable Classical RTL Verilog Hardware Sources
 │   ├── quantum_sifter_core.v        # 3-Block combinational sifter/oracle logic RTL
@@ -70,7 +72,8 @@ $$H_{\text{Ising}} = \text{offset} + \sum_{i} h_i Z_i + \sum_{i < j} J_{ij} Z_i 
 * **QAOA Settings & Scope:** Depth $p = 1$ (fixed parameters, no classical optimizer loop), Hadamard superposition, $R_z / R_{zz}$ cost unitary, $R_x$ mixer unitary, executed on Qiskit `AerSimulator` with **1,024 shots**.
   * The 4-qubit `AerSimulator` run demonstrates **end-to-end pipeline execution** (not optimization quality—the distribution is nearly flat, e.g., `|1100>` at 116 counts vs. `|1010>` at 114 counts).
 * **Scalability Limit:** The variable count scales as $O(M \cdot N^2)$ (macros $\times$ grid sites), and $H_{\text{wire}}$ is quadratic in both.
-  * **Largest QUBO instance built (not executed on QAOA):** **108 qubits** (3 macros on a $7 \times 7$ grid).
+  * **Largest QUBO instance built (not executed on QAOA):** **108 qubits** (3 macros of size $2 \times 2$ on a $7 \times 7$ core, giving $(7 - 2 + 1)^2 = 36$ valid sites per macro, $3 \times 36 = 108$).
+  * **2-Macro SA instance (`code/quantum_floorplanner.py`):** **50 qubits** (2 macros of size $2 \times 2$ on a $6 \times 6$ core, giving $(6 - 2 + 1)^2 = 25$ valid sites per macro, $2 \times 25 = 50$).
   * **Largest Qiskit `AerSimulator` circuit executed:** **4 qubits** (small subproblem proof-of-concept). Classical simulators cannot execute 50–108 qubit QAOA circuits directly, and NISQ hardware introduces gate noise.
 
 ---

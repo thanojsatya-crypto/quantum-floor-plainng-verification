@@ -82,9 +82,9 @@ $$H_{\text{Ising}} = \text{offset} + \sum_{i} h_i Z_i + \sum_{i < j} J_{ij} Z_i 
   * **Random Baseline:** mean feasibility **$4.79\%$** (range $3.81\%\text{--}6.45\%$), best legal HPWL **$15.0\,\mu\text{m}$**.
   * **Simulated Annealing:** `n/a (single returned solution, legal)` — returned a legal **$15.0\,\mu\text{m}$** placement in **$10/10$** seeds.
   * **QAOA ($p=1$, COBYLA, transverse-field mixer):** mean feasibility **$4.21\%$** (range $0.39\%\text{--}8.50\%$), legal **$15.0\,\mu\text{m}$** placements in mean **$24.8$** shots (range $1\text{--}60$ of $1,024$).
-  * **Scoped Conclusion:** Across 10 seeds, QAOA feasibility ($4.21\%$ mean, range $0.39\%\text{--}8.50\%$) is comparable to random sampling ($4.79\%$ mean, range $3.81\%\text{--}6.45\%$) and shows high seed-to-seed variance, while SA returned a legal $15.0\,\mu\text{m}$ placement in all 10 seeds (one returned solution per call, not a sampling feasibility rate). On this tiny 8-qubit instance with $p=1$ and a standard transverse-field mixer, the experiment does not separate QAOA from random sampling on feasibility. Constraint-preserving mixers (such as XY-mixers) are left as future work.
+  * **Scoped Conclusion:** Across 10 seeds, QAOA feasibility ($4.21\%$ mean, range $0.39\%\text{--}8.50\%$) is comparable to random sampling ($4.79\%$ mean, range $3.81\%\text{--}6.45\%$) and shows high seed-to-seed variance, while SA returned a legal $15.0\,\mu\text{m}$ placement in all 10 seeds (one returned solution per call, not a sampling feasibility rate). Feasibility and solution quality are distinct—for example, seed 0 produced 87 legal shots but only 1 at $15.0\,\mu\text{m}$, whereas seed 4 produced only 4 legal shots. On this tiny 8-qubit instance with $p=1$ and a standard transverse-field mixer, the experiment does not separate QAOA from random sampling on feasibility. Constraint-preserving mixers (such as XY-mixers) are left as future work.
 
-  | Seed | Random Legal | QAOA Legal | QAOA $15.0\,\mu\text{m}$ | SA Result (1 call) |
+  | Seed | Random Legal | QAOA Legal | QAOA Legal $15.0\,\mu\text{m}$ Shots | SA Result (1 call) |
   | :--- | :--- | :--- | :--- | :--- |
   | 0 | $40/1024$ ($3.91\%$) | $87/1024$ ($8.50\%$) | $1/1024$ | legal ($15.0\,\mu\text{m}$) |
   | 1 | $51/1024$ ($4.98\%$) | $45/1024$ ($4.39\%$) | $27/1024$ | legal ($15.0\,\mu\text{m}$) |

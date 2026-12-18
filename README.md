@@ -106,9 +106,12 @@ $$H_{\text{Ising}} = \text{offset} + \sum_{i} h_i Z_i + \sum_{i < j} J_{ij} Z_i 
 # Install Qiskit and AerSimulator
 pip install qiskit qiskit-aer
 
-# Run unified QUBO builder, Qiskit QAOA (AerSimulator), and DRC verifier
+# Run unified QUBO builder, 4-qubit fixed-parameter QAOA (AerSimulator), and DRC verifier (50-qubit 2-macro instance)
 python code/quantum_floorplanner.py
 
-# Run classical simulated annealing benchmark
+# Run 8-qubit 10-seed QAOA (COBYLA) vs Simulated Annealing vs Random experiment
+python verification/qaoa_vs_sa_8qubit.py
+
+# Run 108-qubit 3-macro classical simulated annealing benchmark
 python verification/quantum_vs_classical_benchmark.py
 ```

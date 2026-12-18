@@ -1,0 +1,62 @@
+[
+  {
+    "instance": "Inst1_2x1",
+    "grid": "2x1",
+    "qubits": 4,
+    "legal_states": 2,
+    "exact_opt_hpwl": 10.0,
+    "sa_hpwl": 10.0,
+    "sa_legal": true,
+    "sa_ms": 4.81,
+    "ilp_hpwl": 10.0,
+    "ilp_ms": 24.09
+  },
+  {
+    "instance": "Inst2_3x1",
+    "grid": "3x1",
+    "qubits": 6,
+    "legal_states": 6,
+    "exact_opt_hpwl": 10.0,
+    "sa_hpwl": 10.0,
+    "sa_legal": true,
+    "sa_ms": 5.45,
+    "ilp_hpwl": 10.0,
+    "ilp_ms": 20.72
+  },
+  {
+    "instance": "Inst3_2x2",
+    "grid": "2x2",
+    "qubits": 8,
+    "legal_states": 12,
+    "exact_opt_hpwl": 15.0,
+    "sa_hpwl": 15.0,
+    "sa_legal": true,
+    "sa_ms": 8.59,
+    "ilp_hpwl": 15.0,
+    "ilp_ms": 9.84
+  },
+  {
+    "instance": "Inst4_3x2",
+    "grid": "3x2",
+    "qubits": 12,
+    "legal_states": 30,
+    "exact_opt_hpwl": 15.0,
+    "sa_hpwl": 15.0,
+    "sa_legal": true,
+    "sa_ms": 11.21,
+    "ilp_hpwl": 15.0,
+    "ilp_ms": 10.23
+  },
+  {
+    "instance": "Inst5_4x2",
+    "grid": "4x2",
+    "qubits": 16,
+    "legal_states": 56,
+    "exact_opt_hpwl": 20.0,
+    "sa_hpwl": 20.0,
+    "sa_legal": true,
+    "sa_ms": 15.95,
+    "ilp_hpwl": 20.0,
+    "ilp_ms": 16.25
+  }
+]

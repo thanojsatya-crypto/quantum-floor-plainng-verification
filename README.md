@@ -75,7 +75,7 @@ $$H_{\text{Ising}} = \text{offset} + \sum_{i} h_i Z_i + \sum_{i < j} J_{ij} Z_i 
 
 ---
 
-## 3. 8-Qubit Head-to-Head Experiment & OpenLane Flow Results
+## 3. 8-Qubit Head-to-Head Experiment (QAOA vs. SA vs. Random)
 
 * **8-Qubit Same-Instance Experiment (`verification/qaoa_vs_sa_8qubit.py`):**
   10-seed sweep (`seeds 0..9`, 1,024 shots each) on a 2-macro ($10 \times 10\,\mu\text{m}$), $2 \times 2$ grid ($10\,\mu\text{m}$ pitch, 8 qubits):
@@ -96,11 +96,15 @@ $$H_{\text{Ising}} = \text{offset} + \sum_{i} h_i Z_i + \sum_{i < j} J_{ij} Z_i 
   | 7 | $66/1024$ ($6.45\%$) | $60/1024$ ($5.86\%$) | $39/1024$ | legal ($15.0\,\mu\text{m}$) |
   | 8 | $44/1024$ ($4.30\%$) | $29/1024$ ($2.83\%$) | $16/1024$ | legal ($15.0\,\mu\text{m}$) |
   | 9 | $50/1024$ ($4.88\%$) | $33/1024$ ($3.22\%$) | $29/1024$ | legal ($15.0\,\mu\text{m}$) |
-* **OpenLane 2 SkyWater 130nm Flow (`artifacts/`):** Using OpenLane's default standard-cell placement (not the quantum optimizer's placement), `quantum_sifter_core.v` achieved **0 Magic/KLayout DRC errors**, **0 Netgen LVS mismatches**, **49 standard cells**, **$207.70\,\mu\text{m}^2$** cell area, **$340\,\mu\text{m}$** routed wirelength, and **$+4.775\,\text{ns}$** nominal setup slack. `quantum_alu_8bit_core.v` passed **64 sampled simulation vectors** (not exhaustive verification).
+---
+
+## 4. OpenLane 2 SkyWater 130nm Flow Results (Default Placement)
+
+* **OpenLane 2 SkyWater 130nm Flow (`artifacts/`):** Using OpenLane's default standard-cell placement (independent of the 8-qubit QAOA sweep above), `quantum_sifter_core.v` achieved **0 Magic/KLayout DRC errors**, **0 Netgen LVS mismatches**, **49 standard cells**, **$207.70\,\mu\text{m}^2$** cell area, **$340\,\mu\text{m}$** routed wirelength, and **$+4.775\,\text{ns}$** nominal setup slack. `quantum_alu_8bit_core.v` passed **64 sampled simulation vectors** (not exhaustive verification).
 
 ---
 
-## 4. How to Run
+## 5. How to Run
 
 ```bash
 # Install Qiskit and AerSimulator

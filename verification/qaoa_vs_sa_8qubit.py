@@ -60,36 +60,11 @@ def build_qaoa_circuit(n_qubits: int, h: list, J: dict, gamma: float, beta: floa
     return qc
 
 
-def main():
-    seed = 42
+def run_single_seed(seed: int, fp: QuantumFloorplanner, Q: dict, const: float, h: list, J: dict, n_qubits: int, shots: int = 1024):
     random.seed(seed)
     np.random.seed(seed)
 
-    # Exact shared instance: 2 macros (10x10 um each) on 2x2 grid (pitch=10 um) -> 2 * 4 = 8 qubits
-    fp = QuantumFloorplanner(core_width=2, core_height=2, grid_pitch=10.0, halo=0.0)
-    fp.add_macro("u_ram_0", width_um=10.0, height_um=10.0)
-    fp.add_macro("u_alu_0", width_um=10.0, height_um=10.0)
-    fp.add_net("net_data_bus", "u_ram_0", "u_alu_0", weight=1.5)
-
-    Q, const = fp.build_qubo_dict(lambda_alloc=100.0, lambda_overlap=250.0)
-    n_qubits = len(fp.rev_variables)
-    assert n_qubits == 8, f"Expected 8 qubits, got {n_qubits}"
-
-    # Convert QUBO to Ising
-    h = [0.0] * n_qubits
-    J = {}
-    for (i, j), q_val in Q.items():
-        if i == j:
-            h[i] -= q_val / 2.0
-        else:
-            h[i] -= q_val / 4.0
-            h[j] -= q_val / 4.0
-            lo, hi = min(i, j), max(i, j)
-            J[(lo, hi)] = J.get((lo, hi), 0.0) + q_val / 4.0
-
-    shots = 1024
-
-    # 1. Random-Placement Baseline (1024 uniform random 8-bit strings)
+    # 1. Random-Placement Baseline
     t0 = time.perf_counter()
     rand_legal = 0
     rand_best_hpwl = float("inf")
@@ -115,14 +90,14 @@ def main():
     def objective(params):
         gamma, beta = params
         qc = build_qaoa_circuit(n_qubits, h, J, gamma, beta)
-        counts = sim.run(transpile(qc, sim), shots=256).result().get_counts()
+        counts = sim.run(transpile(qc, sim), shots=256, seed_simulator=seed).result().get_counts()
         exp_e = sum(qubo_energy_from_bits(b, Q, const) * c for b, c in counts.items()) / 256.0
         return exp_e
 
     res_opt = minimize(objective, x0=[0.5, 0.5], method="COBYLA", options={"maxiter": 25})
     opt_gamma, opt_beta = res_opt.x
     final_qc = build_qaoa_circuit(n_qubits, h, J, opt_gamma, opt_beta)
-    final_counts = sim.run(transpile(final_qc, sim), shots=shots).result().get_counts()
+    final_counts = sim.run(transpile(final_qc, sim), shots=shots, seed_simulator=seed).result().get_counts()
     qaoa_time = (time.perf_counter() - t0) * 1000.0
 
     qaoa_legal = 0
@@ -138,16 +113,58 @@ def main():
             elif hpwl == qaoa_best_hpwl:
                 qaoa_best_count += c
 
-    print("=== 8-QUBIT HEAD-TO-HEAD EXPERIMENT (2 MACROS, 2x2 GRID) ===")
-    print(f"Qubits: {n_qubits} | Shots: {shots} | Seed: {seed} | QAOA p=1 (COBYLA opt: gamma={opt_gamma:.3f}, beta={opt_beta:.3f})")
-    print("-" * 92)
-    print(f"{'Method':<22} | {'Feasibility (Shots)':<32} | {'Best Legal HPWL':<18} | {'Runtime (ms)':<12}")
-    print("-" * 92)
-    print(f"{'Random Baseline':<22} | {rand_legal/shots*100:5.2f}% ({rand_legal}/{shots})              | {rand_best_hpwl:<18.1f} | {rand_time:<12.2f}")
-    sa_cell = "n/a (1 returned, legal)" if sa_legal else "n/a (1 returned, illegal)"
-    print(f"{'Simulated Annealing':<22} | {sa_cell:<32} | {str(sa_hpwl):<18} | {sa_time:<12.2f}")
-    print(f"{'QAOA (p=1, COBYLA)':<22} | {qaoa_legal/shots*100:5.2f}% ({qaoa_legal}/{shots})              | {qaoa_best_hpwl:.1f} ({qaoa_best_count} shots)  | {qaoa_time:<12.2f}")
-    print("-" * 92)
+    return {
+        "rand_feas": rand_legal / shots * 100.0,
+        "rand_legal": rand_legal,
+        "rand_hpwl": rand_best_hpwl,
+        "rand_time": rand_time,
+        "sa_legal": sa_legal,
+        "sa_hpwl": sa_hpwl,
+        "sa_time": sa_time,
+        "qaoa_feas": qaoa_legal / shots * 100.0,
+        "qaoa_legal": qaoa_legal,
+        "qaoa_hpwl": qaoa_best_hpwl,
+        "qaoa_best_count": qaoa_best_count,
+        "qaoa_time": qaoa_time,
+    }
+
+
+def main():
+    # Exact shared instance: 2 macros (10x10 um each) on 2x2 grid (pitch=10 um) -> 2 * 4 = 8 qubits
+    fp = QuantumFloorplanner(core_width=2, core_height=2, grid_pitch=10.0, halo=0.0)
+    fp.add_macro("u_ram_0", width_um=10.0, height_um=10.0)
+    fp.add_macro("u_alu_0", width_um=10.0, height_um=10.0)
+    fp.add_net("net_data_bus", "u_ram_0", "u_alu_0", weight=1.5)
+
+    Q, const = fp.build_qubo_dict(lambda_alloc=100.0, lambda_overlap=250.0)
+    n_qubits = len(fp.rev_variables)
+    assert n_qubits == 8, f"Expected 8 qubits, got {n_qubits}"
+
+    # Convert QUBO to Ising
+    h = [0.0] * n_qubits
+    J = {}
+    for (i, j), q_val in Q.items():
+        if i == j:
+            h[i] -= q_val / 2.0
+        else:
+            h[i] -= q_val / 4.0
+            h[j] -= q_val / 4.0
+            lo, hi = min(i, j), max(i, j)
+            J[(lo, hi)] = J.get((lo, hi), 0.0) + q_val / 4.0
+
+    shots = 1024
+    seeds = list(range(10))
+    results = [run_single_seed(s, fp, Q, const, h, J, n_qubits, shots) for s in seeds]
+
+    rand_feas = [r["rand_feas"] for r in results]
+    qaoa_feas = [r["qaoa_feas"] for r in results]
+    qaoa_best_counts = [r["qaoa_best_count"] for r in results]
+
+    print("=== 8-QUBIT HEAD-TO-HEAD EXPERIMENT (10 SEEDS: 0..9, 1024 SHOTS EACH) ===")
+    print(f"Random Feasibility: mean {np.mean(rand_feas):.2f}% (range {min(rand_feas):.2f}% - {max(rand_feas):.2f}%)")
+    print(f"QAOA Feasibility:   mean {np.mean(qaoa_feas):.2f}% (range {min(qaoa_feas):.2f}% - {max(qaoa_feas):.2f}%)")
+    print(f"QAOA 15.0um Shots:  mean {np.mean(qaoa_best_counts):.1f} (range {min(qaoa_best_counts)} - {max(qaoa_best_counts)})")
+    print(f"SA Legal 15.0um:    {sum(1 for r in results if r['sa_legal'] and r['sa_hpwl']==15.0)}/10 seeds")
 
 
 if __name__ == "__main__":

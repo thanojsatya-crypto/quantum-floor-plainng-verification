@@ -11,7 +11,7 @@
 > **Important Scope Clarifications:**
 > * **What is quantum:** The **floorplanning optimizer** (QUBO + Ising + QAOA) is the quantum component. The RTL circuits being laid out (`quantum_sifter_core.v` and `quantum_alu_8bit_core.v`) are **ordinary classical combinational Verilog logic**.
 > * **No quantum speedup claimed:** QAOA on a simulator or NISQ device does not provide a quantum speedup for floorplanning, and superposition alone does not search faster.
-> * **Silicon placement source:** The OpenLane 2 SkyWater 130nm GDSII runs in `artifacts/` used **OpenLane's default standard-cell placement** to verify RTL-to-GDSII signoff. The quantum optimizer's macro coordinates are exported separately to `verification/macro_placement.cfg` and `verification/macro_placement_alu8.cfg`.
+> * **Placement source vs. GDS:** The `.cfg` files (`verification/macro_placement.cfg`, `verification/macro_placement_alu8.cfg`) come from the Python solver's output, whereas the OpenLane 2 SkyWater 130nm GDSII runs in `artifacts/` used **OpenLane's default standard-cell placement** (physical design signoff in OpenLane, no fabrication).
 
 ---
 
@@ -41,7 +41,7 @@ quantum-floorplanning-verification/
 │   ├── quantum_sifter_core.v        # 3-Block combinational sifter/oracle logic RTL
 │   └── quantum_alu_8bit_core.v      # 3-Block combinational 8-bit ALU RTL
 │
-└── artifacts/                 # Silicon Signoff Deliverables (SkyWater 130nm)
+└── artifacts/                 # Physical Design Signoff Deliverables (OpenLane, no fabrication)
     ├── logicfoundry_physical_shell.gds # Signoff GDSII layout stream (OpenLane default placement)
     ├── logicfoundry_physical_shell.def # Placement & routing DEF file
     ├── metrics.json                    # Full OpenLane physical metrics report

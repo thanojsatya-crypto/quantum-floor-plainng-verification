@@ -61,6 +61,10 @@ def build_qaoa_circuit(n_qubits: int, h: list, J: dict, gamma: float, beta: floa
 
 
 def main():
+    seed = 42
+    random.seed(seed)
+    np.random.seed(seed)
+
     # Exact shared instance: 2 macros (10x10 um each) on 2x2 grid (pitch=10 um) -> 2 * 4 = 8 qubits
     fp = QuantumFloorplanner(core_width=2, core_height=2, grid_pitch=10.0, halo=0.0)
     fp.add_macro("u_ram_0", width_um=10.0, height_um=10.0)
@@ -135,14 +139,15 @@ def main():
                 qaoa_best_count += c
 
     print("=== 8-QUBIT HEAD-TO-HEAD EXPERIMENT (2 MACROS, 2x2 GRID) ===")
-    print(f"Qubits: {n_qubits} | Shots: {shots} | QAOA p=1 (COBYLA opt: gamma={opt_gamma:.3f}, beta={opt_beta:.3f})")
-    print("-" * 82)
-    print(f"{'Method':<22} | {'Feasibility (Shots)':<22} | {'Best Legal HPWL':<18} | {'Runtime (ms)':<12}")
-    print("-" * 82)
-    print(f"{'Random Baseline':<22} | {rand_legal/shots*100:5.2f}% ({rand_legal}/{shots})    | {rand_best_hpwl:<18.1f} | {rand_time:<12.2f}")
-    print(f"{'Simulated Annealing':<22} | {('100.00% (1/1)' if sa_legal else '0.00% (0/1)'):<22} | {str(sa_hpwl):<18} | {sa_time:<12.2f}")
-    print(f"{'QAOA (p=1, COBYLA)':<22} | {qaoa_legal/shots*100:5.2f}% ({qaoa_legal}/{shots})    | {qaoa_best_hpwl:.1f} ({qaoa_best_count} shots)  | {qaoa_time:<12.2f}")
-    print("-" * 82)
+    print(f"Qubits: {n_qubits} | Shots: {shots} | Seed: {seed} | QAOA p=1 (COBYLA opt: gamma={opt_gamma:.3f}, beta={opt_beta:.3f})")
+    print("-" * 92)
+    print(f"{'Method':<22} | {'Feasibility (Shots)':<32} | {'Best Legal HPWL':<18} | {'Runtime (ms)':<12}")
+    print("-" * 92)
+    print(f"{'Random Baseline':<22} | {rand_legal/shots*100:5.2f}% ({rand_legal}/{shots})              | {rand_best_hpwl:<18.1f} | {rand_time:<12.2f}")
+    sa_cell = "n/a (1 returned, legal)" if sa_legal else "n/a (1 returned, illegal)"
+    print(f"{'Simulated Annealing':<22} | {sa_cell:<32} | {str(sa_hpwl):<18} | {sa_time:<12.2f}")
+    print(f"{'QAOA (p=1, COBYLA)':<22} | {qaoa_legal/shots*100:5.2f}% ({qaoa_legal}/{shots})              | {qaoa_best_hpwl:.1f} ({qaoa_best_count} shots)  | {qaoa_time:<12.2f}")
+    print("-" * 92)
 
 
 if __name__ == "__main__":

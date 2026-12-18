@@ -1,0 +1,58 @@
+[
+  {
+    "instance": "Inst1_2x1",
+    "macros": 2,
+    "valid_grid": "2x1",
+    "one_hot_qubits": 4,
+    "binary_qubits": 2,
+    "reduction_pct": 50.0
+  },
+  {
+    "instance": "Inst2_3x1",
+    "macros": 2,
+    "valid_grid": "3x1",
+    "one_hot_qubits": 6,
+    "binary_qubits": 4,
+    "reduction_pct": 33.3
+  },
+  {
+    "instance": "Inst3_2x2",
+    "macros": 2,
+    "valid_grid": "2x2",
+    "one_hot_qubits": 8,
+    "binary_qubits": 4,
+    "reduction_pct": 50.0
+  },
+  {
+    "instance": "Inst4_3x2",
+    "macros": 2,
+    "valid_grid": "3x2",
+    "one_hot_qubits": 12,
+    "binary_qubits": 6,
+    "reduction_pct": 50.0
+  },
+  {
+    "instance": "Inst5_4x2",
+    "macros": 2,
+    "valid_grid": "4x2",
+    "one_hot_qubits": 16,
+    "binary_qubits": 6,
+    "reduction_pct": 62.5
+  },
+  {
+    "instance": "Floorplan_6x6 (2x2 macros)",
+    "macros": 2,
+    "valid_grid": "5x5",
+    "one_hot_qubits": 50,
+    "binary_qubits": 12,
+    "reduction_pct": 76.0
+  },
+  {
+    "instance": "Bench_7x7 (2x2 macros)",
+    "macros": 3,
+    "valid_grid": "6x6",
+    "one_hot_qubits": 108,
+    "binary_qubits": 18,
+    "reduction_pct": 83.3
+  }
+]

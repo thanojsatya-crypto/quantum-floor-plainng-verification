@@ -1,7 +1,6 @@
-# Q-Floorplan: QAOA and QUBO for VLSI Physical Design Optimization
-**Process Technology:** SkyWater 130nm (`sky130A`)  
-**EDA Flow:** OpenLane 2 Classic + Qiskit QAOA / QUBO Optimization  
-**Project Category:** Quantum Computing (Q-EDA) & VLSI Physical Design (PD)
+# Quantum Floorplanning for VLSI Physical Design Optimization
+**Subtitle:** A QUBO/QAOA formulation benchmarked against exact and classical solvers on small instances, with a scaling analysis of qubit and classical costs.  
+**Process Technology:** SkyWater 130nm (`sky130A`) | **EDA Flow:** OpenLane 2 Classic + Qiskit (`AerSimulator`) + SciPy (`milp`, `COBYLA`)
 
 ---
 
@@ -134,4 +133,11 @@ python verification/quantum_vs_classical_benchmark.py
 * **What I used (open-source tools):**
   * **Qiskit & Qiskit Aer (`AerSimulator`)** for building and simulating the QAOA circuits.
   * **SciPy (`COBYLA`)** for optimizing $(\gamma, \beta)$ in the 8-qubit QAOA experiment.
-  * **OpenLane 2 Classic (Yosys, OpenROAD, Magic, KLayout, Netgen)** and **SkyWater 130nm PDK (`sky130A`)** for the default-placement RTL-to-GDSII flow.
+---
+
+## 7. Classical-vs-Quantum Comparison (M0–M6 Summary)
+
+* **Representation:** Classical SA and Exact ILP (`scipy.optimize.milp`) operate directly on integer/binary coordinates. QAOA encodes the same problem as an Ising Hamiltonian ($h_i Z_i + J_{ij} Z_i Z_j$) and samples from a parameterized quantum state.
+* **Search:** Classical SA accepts or rejects moves via thermal probability and solved all 5 small instances (4–16 qubits) to the exact optimum in $4.8\text{--}16.0\,\text{ms}$ (`m0_m1_baselines.py`). QAOA amplifies low-energy bitstrings through cost and mixer layers: across 10 seeds on the 8-qubit instance (`m3_qaoa_depth_sweep.py`), increasing depth $p = 1 \to 2 \to 3$ (with 3 restarts/seed) improved mean feasibility from $10.89\% \to 14.82\% \to 16.63\%$. Under depolarizing gate noise (`m6_noise_model.py`), $p=3$ feasibility degraded from $14.16\%$ ($0\%$ noise) to $4.49\%$ ($2\%$ noise).
+* **Cost & Scaling:** Classical SA scaled smoothly to 30 macros on a $10 \times 10$ grid in $17.49\,\text{s}$ (`m4_m5_budget_and_scaling.py`). One-hot QUBO at 30 macros requires $3,000$ qubits ($2^{3000} \times 16\,\text{B}$ statevector memory), while binary coordinate encoding (`m2_encoding_comparison.py`) reduces qubit count by $33\%\text{--}83\%$ at the cost of higher-order interactions.
+* **Verdict:** On all tested instances, classical SA and Exact ILP are faster and more reliable than QAOA. **No quantum speedup is demonstrated.** The value of the study is a reproducible, end-to-end benchmark of QUBO/QAOA feasibility, depth sensitivity, noise degradation, and scaling limits against exact classical baselines.

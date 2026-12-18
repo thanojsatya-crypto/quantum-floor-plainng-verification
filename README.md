@@ -32,6 +32,7 @@ quantum-floorplanning-verification/
 │   ├── m3_qaoa_depth_sweep.py            # QAOA p=1,2,3 sweep (10 seeds, 3 restarts/seed)
 │   ├── m4_m5_budget_and_scaling.py       # Fixed-budget comparison & 2-to-30 macro scaling
 │   ├── m6_noise_model.py                 # Depolarizing noise model in AerSimulator
+│   ├── m0_m6_clean_run_output.txt        # Raw stdout from clean run of M0-M6 scripts
 │   ├── quantum_vs_classical_benchmark.py # 108-qubit 3-macro SA benchmark
 │   ├── macro_placement.cfg               # Exported macro placement directives (2 macros)
 │   └── macro_placement_alu8.cfg          # ALU placement, 3 blocks

@@ -161,10 +161,16 @@ def main():
     qaoa_best_counts = [r["qaoa_best_count"] for r in results]
 
     print("=== 8-QUBIT HEAD-TO-HEAD EXPERIMENT (10 SEEDS: 0..9, 1024 SHOTS EACH) ===")
+    print(f"{'Seed':<5} | {'Random Legal':<18} | {'QAOA Legal':<18} | {'QAOA 15.0um':<12} | {'SA Result'}")
+    print("-" * 82)
+    for s, r in zip(seeds, results):
+        sa_str = f"legal ({r['sa_hpwl']}um)" if r["sa_legal"] else "illegal"
+        print(f"{s:<5} | {r['rand_legal']:>3}/1024 ({r['rand_feas']:5.2f}%) | {r['qaoa_legal']:>3}/1024 ({r['qaoa_feas']:5.2f}%) | {r['qaoa_best_count']:>3}/1024     | {sa_str}")
+    print("-" * 82)
     print(f"Random Feasibility: mean {np.mean(rand_feas):.2f}% (range {min(rand_feas):.2f}% - {max(rand_feas):.2f}%)")
     print(f"QAOA Feasibility:   mean {np.mean(qaoa_feas):.2f}% (range {min(qaoa_feas):.2f}% - {max(qaoa_feas):.2f}%)")
     print(f"QAOA 15.0um Shots:  mean {np.mean(qaoa_best_counts):.1f} (range {min(qaoa_best_counts)} - {max(qaoa_best_counts)})")
-    print(f"SA Legal 15.0um:    {sum(1 for r in results if r['sa_legal'] and r['sa_hpwl']==15.0)}/10 seeds")
+    print(f"SA Legal 15.0um:    {sum(1 for r in results if r['sa_legal'] and r['sa_hpwl']==15.0)}/10 seeds (single returned solution per call)")
 
 
 if __name__ == "__main__":

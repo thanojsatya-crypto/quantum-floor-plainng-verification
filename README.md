@@ -82,7 +82,20 @@ $$H_{\text{Ising}} = \text{offset} + \sum_{i} h_i Z_i + \sum_{i < j} J_{ij} Z_i 
   * **Random Baseline:** mean feasibility **$4.79\%$** (range $3.81\%\text{--}6.45\%$), best legal HPWL **$15.0\,\mu\text{m}$**.
   * **Simulated Annealing:** `n/a (single returned solution, legal)` — returned a legal **$15.0\,\mu\text{m}$** placement in **$10/10$** seeds.
   * **QAOA ($p=1$, COBYLA, transverse-field mixer):** mean feasibility **$4.21\%$** (range $0.39\%\text{--}8.50\%$), legal **$15.0\,\mu\text{m}$** placements in mean **$24.8$** shots (range $1\text{--}60$ of $1,024$).
-  * **Scoped Conclusion:** Across 10 seeds, QAOA feasibility ($4.21\%$ mean) is comparable to random sampling ($4.79\%$ mean) and shows high seed-to-seed variance, while SA returned a legal $15.0\,\mu\text{m}$ placement in all 10 seeds. On this tiny 8-qubit instance with $p=1$ and a standard transverse-field mixer, the experiment does not separate QAOA from random sampling on feasibility. Constraint-preserving mixers (such as XY-mixers) are left as future work.
+  * **Scoped Conclusion:** Across 10 seeds, QAOA feasibility ($4.21\%$ mean, range $0.39\%\text{--}8.50\%$) is comparable to random sampling ($4.79\%$ mean, range $3.81\%\text{--}6.45\%$) and shows high seed-to-seed variance, while SA returned a legal $15.0\,\mu\text{m}$ placement in all 10 seeds (one returned solution per call, not a sampling feasibility rate). On this tiny 8-qubit instance with $p=1$ and a standard transverse-field mixer, the experiment does not separate QAOA from random sampling on feasibility. Constraint-preserving mixers (such as XY-mixers) are left as future work.
+
+  | Seed | Random Legal | QAOA Legal | QAOA $15.0\,\mu\text{m}$ | SA Result (1 call) |
+  | :--- | :--- | :--- | :--- | :--- |
+  | 0 | $40/1024$ ($3.91\%$) | $87/1024$ ($8.50\%$) | $1/1024$ | legal ($15.0\,\mu\text{m}$) |
+  | 1 | $51/1024$ ($4.98\%$) | $45/1024$ ($4.39\%$) | $27/1024$ | legal ($15.0\,\mu\text{m}$) |
+  | 2 | $55/1024$ ($5.37\%$) | $67/1024$ ($6.54\%$) | $60/1024$ | legal ($15.0\,\mu\text{m}$) |
+  | 3 | $39/1024$ ($3.81\%$) | $24/1024$ ($2.34\%$) | $20/1024$ | legal ($15.0\,\mu\text{m}$) |
+  | 4 | $53/1024$ ($5.18\%$) | $4/1024$ ($0.39\%$) | $1/1024$ | legal ($15.0\,\mu\text{m}$) |
+  | 5 | $50/1024$ ($4.88\%$) | $31/1024$ ($3.03\%$) | $29/1024$ | legal ($15.0\,\mu\text{m}$) |
+  | 6 | $42/1024$ ($4.10\%$) | $51/1024$ ($4.98\%$) | $26/1024$ | legal ($15.0\,\mu\text{m}$) |
+  | 7 | $66/1024$ ($6.45\%$) | $60/1024$ ($5.86\%$) | $39/1024$ | legal ($15.0\,\mu\text{m}$) |
+  | 8 | $44/1024$ ($4.30\%$) | $29/1024$ ($2.83\%$) | $16/1024$ | legal ($15.0\,\mu\text{m}$) |
+  | 9 | $50/1024$ ($4.88\%$) | $33/1024$ ($3.22\%$) | $29/1024$ | legal ($15.0\,\mu\text{m}$) |
 * **OpenLane 2 SkyWater 130nm Flow (`artifacts/`):** Using OpenLane's default standard-cell placement (not the quantum optimizer's placement), `quantum_sifter_core.v` achieved **0 Magic/KLayout DRC errors**, **0 Netgen LVS mismatches**, **49 standard cells**, **$207.70\,\mu\text{m}^2$** cell area, **$340\,\mu\text{m}$** routed wirelength, and **$+4.775\,\text{ns}$** nominal setup slack. `quantum_alu_8bit_core.v` passed **64 sampled simulation vectors** (not exhaustive verification).
 
 ---

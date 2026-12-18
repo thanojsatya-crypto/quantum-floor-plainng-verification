@@ -75,9 +75,14 @@ $$H_{\text{Ising}} = \text{offset} + \sum_{i} h_i Z_i + \sum_{i < j} J_{ij} Z_i 
 
 ---
 
-## 3. Classical Baseline & OpenLane Flow Results
+## 3. 8-Qubit Head-to-Head Experiment & OpenLane Flow Results
 
-* **Classical Baseline (Python Geometric Checker):** Simulated annealing is a strong classical heuristic for floorplanning. On the 2-macro QUBO instance (50 variables), simulated annealing achieved **45.0 µm** HPWL with **0 geometric overlap/boundary violations** in our Python checker (not a foundry signoff tool).
+* **8-Qubit Same-Instance Experiment (`verification/qaoa_vs_sa_8qubit.py`):**
+  Single-run, single-seed comparison on a 2-macro ($10 \times 10\,\mu\text{m}$), $2 \times 2$ grid ($10\,\mu\text{m}$ pitch, 8 qubits, 1,024 shots, COBYLA $\gamma=2.700, \beta=0.323$):
+  * **Random Baseline:** $4.49\%$ ($46/1024$ legal shots), best legal HPWL **$15.0\,\mu\text{m}$**, runtime **$6.59\,\text{ms}$**.
+  * **Simulated Annealing:** $100.00\%$ ($1/1$ legal), best legal HPWL **$15.0\,\mu\text{m}$**, runtime **$8.44\,\text{ms}$**.
+  * **QAOA ($p=1$, COBYLA, transverse-field mixer):** $4.20\%$ ($43/1024$ legal shots), best legal HPWL **$15.0\,\mu\text{m}$** ($30$ shots), runtime **$3,926.65\,\text{ms}$** (includes COBYLA + `AerSimulator` loop).
+  * **Scoped Conclusion:** On this tiny 8-qubit instance, with $p=1$ and a standard transverse-field mixer, SA was better and QAOA was slightly less feasible than random sampling. Constraint-preserving mixers (such as XY-mixers) are left as future work.
 * **OpenLane 2 SkyWater 130nm Flow (`artifacts/`):** Using OpenLane's default standard-cell placement (not the quantum optimizer's placement), `quantum_sifter_core.v` achieved **0 Magic/KLayout DRC errors**, **0 Netgen LVS mismatches**, **49 standard cells**, **$207.70\,\mu\text{m}^2$** cell area, **$340\,\mu\text{m}$** routed wirelength, and **$+4.775\,\text{ns}$** nominal setup slack. `quantum_alu_8bit_core.v` passed **64 sampled simulation vectors** (not exhaustive verification).
 
 ---

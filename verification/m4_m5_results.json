@@ -1,0 +1,40 @@
+{
+  "m4_budget": 1024,
+  "m5_scaling": [
+    {
+      "macros": 2,
+      "grid": "10x10",
+      "sa_time_ms": 560.4,
+      "one_hot_qubits": 200,
+      "statevector_memory": "2^200 * 16 B (~10^52 GB)"
+    },
+    {
+      "macros": 5,
+      "grid": "10x10",
+      "sa_time_ms": 1912.3,
+      "one_hot_qubits": 500,
+      "statevector_memory": "2^500 * 16 B (~10^143 GB)"
+    },
+    {
+      "macros": 10,
+      "grid": "10x10",
+      "sa_time_ms": 4278.1,
+      "one_hot_qubits": 1000,
+      "statevector_memory": "2^1000 * 16 B (~10^293 GB)"
+    },
+    {
+      "macros": 20,
+      "grid": "10x10",
+      "sa_time_ms": 10263.8,
+      "one_hot_qubits": 2000,
+      "statevector_memory": "2^2000 * 16 B (~10^594 GB)"
+    },
+    {
+      "macros": 30,
+      "grid": "10x10",
+      "sa_time_ms": 17494.0,
+      "one_hot_qubits": 3000,
+      "statevector_memory": "2^3000 * 16 B (~10^895 GB)"
+    }
+  ]
+}

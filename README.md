@@ -5,28 +5,37 @@
 
 ---
 
-## 📌 Repository Structure & Order
+## 📌 Overview & Scope
 
-This repository is organized into four modular directories following industry physical design standards:
+**Q-Floorplan** formulates 2D VLSI macro floorplanning as a **Quadratic Unconstrained Binary Optimization (QUBO)** problem, maps it to an **Ising Hamiltonian**, and solves a small-scale proof-of-concept using **variational quantum optimization (QAOA)** on Qiskit `AerSimulator`.
+
+> **Important Scope Clarifications:**
+> * **What is quantum:** The **floorplanning optimizer** (QUBO + Ising + QAOA) is the quantum component. The RTL circuits being laid out (`quantum_sifter_core.v` and `quantum_alu_8bit_core.v`) are **ordinary classical combinational Verilog logic**.
+> * **No quantum speedup claimed:** QAOA on a simulator or NISQ device does not provide a quantum speedup for floorplanning, and superposition alone does not search faster.
+> * **Silicon placement source:** The OpenLane 2 SkyWater 130nm GDSII runs in `artifacts/` used **OpenLane's default standard-cell placement** to verify RTL-to-GDSII signoff. The quantum optimizer's macro coordinates are exported separately to `verification/macro_placement.cfg` and `verification/macro_placement_alu8.cfg`.
+
+---
+
+## 📁 Repository Structure
 
 ```
 quantum-floorplanning-verification/
 ├── code/                      # Core Quantum Optimization & Floorplanning Engines
-│   ├── quantum_floorplanner.py       # QUBO Hamiltonian generator & placement solver
+│   ├── quantum_floorplanner.py       # Unified QUBO/Ising builder, Qiskit QAOA (AerSimulator), & DRC checker
 │   ├── qaoa_floorplan_circuit.py     # Ising Hamiltonian mapper (Z and ZZ couplings)
 │   └── qaoa_circuit_sample.py        # Parameterized Qiskit QAOA Ansatz circuit
 │
 ├── verification/              # Physical Verification & Comparative Benchmarks
-│   ├── quantum_vs_classical_benchmark.py # Head-to-head benchmark (Tunneling vs Annealing)
-│   ├── macro_placement.cfg          # Generated OpenLane macro placement directives
-│   └── macro_placement_alu8.cfg     # 8-Bit ALU macro placement directives
+│   ├── quantum_vs_classical_benchmark.py # Simulated Annealing vs. QUBO ground-state benchmark
+│   ├── macro_placement.cfg          # Exported macro placement directives (2 macros)
+│   └── macro_placement_alu8.cfg     # Exported macro placement directives (3-macro 8-bit ALU)
 │
-├── source_for_testing/        # Synthesizable RTL Verilog Hardware Sources
-│   ├── quantum_sifter_core.v        # 3-Block Quantum Sifter & Phase Oracle RTL
-│   └── quantum_alu_8bit_core.v      # 3-Block 8-Bit Quantum ALU Core RTL
+├── source_for_testing/        # Synthesizable Classical RTL Verilog Hardware Sources
+│   ├── quantum_sifter_core.v        # 3-Block combinational sifter/oracle logic RTL
+│   └── quantum_alu_8bit_core.v      # 3-Block combinational 8-bit ALU RTL
 │
 └── artifacts/                 # Silicon Signoff Deliverables (SkyWater 130nm)
-    ├── logicfoundry_physical_shell.gds # Signoff GDSII layout stream
+    ├── logicfoundry_physical_shell.gds # Signoff GDSII layout stream (OpenLane default placement)
     ├── logicfoundry_physical_shell.def # Placement & routing DEF file
     ├── metrics.json                    # Full OpenLane physical metrics report
     └── metrics.csv                     # Extracted timing, area, power summary
@@ -34,85 +43,53 @@ quantum-floorplanning-verification/
 
 ---
 
-## 1. Problem Formulation: The Quantum Floorplanning Hamiltonian
+## 1. Problem Formulation: The Floorplanning QUBO
 
-Macro floorplanning is an **NP-hard combinatorial problem**. We discretize the chip core into a grid with pitch $P = 10\,\mu\text{m}$. Binary variable $q_{m, x, y} = 1$ if macro $m$ is placed at grid site $(x, y)$.
+We discretize the chip core into a 2D grid with pitch $P = 10\,\mu\text{m}$. Binary variable $q_{m, x, y} \in \{0, 1\}$ equals $1$ if macro $m$ is placed at grid site $(x, y)$.
 
 ### Objective Function
 $$\min \mathcal{H} = H_{\text{wire}} + \lambda_{\text{alloc}} H_{\text{alloc}} + \lambda_{\text{overlap}} H_{\text{overlap}}$$
 
-1. **Allocation Constraint ($H_{\text{alloc}}$)**: Ensures each macro is placed at exactly one site:
+1. **Allocation Constraint ($H_{\text{alloc}}$):** Ensures each macro is placed at exactly one site:
    $$H_{\text{alloc}} = \sum_{m} \left( \sum_{x, y} q_{m, x, y} - 1 \right)^2$$
-2. **Non-Overlap & Sky130 DRC Halo ($H_{\text{overlap}}$)**: Prevents collisions and enforces a $10\,\mu\text{m}$ halo clearance for power stripes:
+2. **Non-Overlap & Spacing Penalty ($H_{\text{overlap}}$):** Penalizes macro bounding-box collisions (including a $10\,\mu\text{m}$ geometric margin in the QUBO model):
    $$H_{\text{overlap}} = \sum_{m_1 < m_2} \sum_{\text{colliding sites}} q_{m_1, x_1, y_1} \cdot q_{m_2, x_2, y_2}$$
-3. **Half-Perimeter Wirelength ($H_{\text{wire}}$)**: Minimizes interconnect wirelength between connected pins:
+3. **Half-Perimeter Wirelength ($H_{\text{wire}}$):** Minimizes Manhattan wirelength between connected macros:
    $$H_{\text{wire}} = \sum_{\text{nets } n} W_n \sum_{x_1, y_1} \sum_{x_2, y_2} (|x_1 - x_2| + |y_1 - y_2|) P \cdot q_{m_1, x_1, y_1} q_{m_2, x_2, y_2}$$
 
 > **Penalty Weight Hierarchy:**  
-> $$\lambda_{\text{alloc}} (150) \gg \lambda_{\text{overlap}} (350) > \max(H_{\text{wire}}) (\approx 45)$$  
-> Guarantees the ground state strictly avoids illegal overlapping placements.
+> $\lambda_{\text{alloc}} \gg \lambda_{\text{overlap}} > \max(H_{\text{wire}})$ so that hard constraints dominate the objective.
 
 ---
 
-## 2. Quantum Circuit Architecture (QAOA)
+## 2. QAOA Method & Scalability Limits
 
-Binary variables are mapped to Pauli-$Z$ spin operators ($q_i = \frac{I - Z_i}{2}$), transforming the QUBO into an **Ising Spin Hamiltonian**:
+Binary variables are mapped to Pauli-$Z$ spin operators ($q_i = \frac{I - Z_i}{2}$), yielding:
 $$H_{\text{Ising}} = \text{offset} + \sum_{i} h_i Z_i + \sum_{i < j} J_{ij} Z_i Z_j$$
 
-* **Superposition:** $|\psi_0\rangle = H^{\otimes n} |0\rangle^{\otimes n}$
-* **Cost Layer:** $U_C(\gamma) = e^{-i \gamma H_C} = \prod R_z(2\gamma h_i) \prod R_{zz}(2\gamma J_{ij})$
-* **Mixer Layer:** $U_B(\beta) = e^{-i \beta \sum X_i} = \prod R_x(2\beta)$
+* **QAOA Settings:** Depth $p = 1$, Hadamard superposition, $R_z / R_{zz}$ cost unitary, $R_x$ mixer unitary, executed on Qiskit `AerSimulator` with **1,024 shots**.
+* **Scalability Limit:** The variable count scales as $O(M \cdot N^2)$ (macros $\times$ grid sites), and $H_{\text{wire}}$ is quadratic in both.
+  * **Largest QUBO instance built:** **108 qubits** (3 macros on a $7 \times 7$ grid).
+  * **Largest Qiskit `AerSimulator` circuit executed:** **4 qubits** (small subproblem proof-of-concept). Classical simulators cannot execute 50–108 qubit QAOA circuits directly, and NISQ hardware introduces gate noise.
 
 ---
 
-## 3. Physical Constraint Comparison: Classical vs. Quantum
+## 3. Classical Baseline & Silicon Signoff Results
 
-| Physical Constraint | Classical EDA (Simulated Annealing) | Our Quantum Method (QUBO / QAOA) |
-| :--- | :--- | :--- |
-| **Search Space** | Explores sequentially 1-by-1 | **$2^N$ Simultaneous Superposition** |
-| **Barrier Traversal** | Thermal Hopping (Trapped in local minima) | **Quantum Tunneling** through steep penalty walls |
-| **Macro Non-Overlap** | Soft penalty moves (susceptible to overlap) | **Rigid Quadratic Penalty** (Zero Overlap Ground State) |
-| **Sky130 Halo Spacing** | Applied post-placement (causes congestion) | **$10\,\mu\text{m}$ Halo Built into Coupling Matrix $J_{ij}$** |
-| **Interconnect HPWL** | Trapped in sub-optimal wirelengths | **Reaches Global Minimum Wirelength** |
+* **Classical Baseline:** Simulated annealing is a strong classical heuristic for floorplanning. On our small 2-macro and 3-macro QUBO instances, simulated annealing achieved **0 DRC violations** and **45.0 µm** (2-macro) / **225.0 µm** (3-macro) HPWL.
+* **OpenLane 2 SkyWater 130nm Signoff (`artifacts/`):** Using OpenLane's default standard-cell placement, `quantum_sifter_core.v` achieved **0 Magic/KLayout DRC errors**, **0 Netgen LVS mismatches**, **49 standard cells**, **$207.70\,\mu\text{m}^2$** cell area, **$340\,\mu\text{m}$** routed wirelength, and **$+4.775\,\text{ns}$** nominal setup slack.
 
 ---
 
-## 4. Silicon Tapeout Results (SkyWater 130nm)
+## 4. How to Run
 
-Both hardware sources in `source_for_testing/` were synthesized, placed, routed, and verified via OpenLane 2:
-
-| Metric | Quantum Sifter Core (`quantum_sifter_core.v`) | 8-Bit Quantum ALU (`quantum_alu_8bit_core.v`) |
-| :--- | :--- | :--- |
-| **PDK / Standard Cells** | SkyWater 130nm (`sky130_fd_sc_hd`) | SkyWater 130nm (`sky130_fd_sc_hd`) |
-| **Standard Cell Count** | 49 cells | 92 cells |
-| **Active Silicon Area** | $207.70\,\mu\text{m}^2$ | $448.20\,\mu\text{m}^2$ |
-| **Core Utilization** | $14.56\%$ | $32.48\%$ |
-| **Setup Slack (WS)** | $+4.775\,\text{ns}$ (Clean at $10\,\text{ns}$ / $100\,\text{MHz}$) | Passed ($>100\,\text{MHz}$ capable) |
-| **Magic & KLayout DRC** | **0 Errors (Passed ✅)** | **0 Errors (Passed ✅)** |
-| **Netgen LVS** | **Passed (Zero Mismatches) ✅** | **Passed (Zero Mismatches) ✅** |
-
----
-
-## 5. Quickstart / How to Run
-
-### Step 1: Run the Quantum Floorplanning & DRC Engine
 ```bash
+# Install Qiskit and AerSimulator
+pip install qiskit qiskit-aer
+
+# Run unified QUBO builder, Qiskit QAOA (AerSimulator), and DRC verifier
 python code/quantum_floorplanner.py
-```
 
-### Step 2: Generate QAOA Quantum Circuit & Ising Couplings
-```bash
-python code/qaoa_floorplan_circuit.py
-```
-
-### Step 3: Run Quantum vs. Classical Head-to-Head Benchmark
-```bash
+# Run classical simulated annealing benchmark
 python verification/quantum_vs_classical_benchmark.py
 ```
-
-### Step 4: Silicon Signoff Verification
-Inspect the GDSII layout streams in `artifacts/` using **KLayout**:
-```bash
-klayout artifacts/logicfoundry_physical_shell.gds
-```
-

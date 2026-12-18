@@ -1,0 +1,29 @@
+[
+  {
+    "p": 1,
+    "feas_mean_pct": 10.89,
+    "feas_min_pct": 3.32,
+    "feas_max_pct": 26.37,
+    "opt_shots_mean_pct": 6.9,
+    "approx_ratio_mean": 1.0,
+    "time_s": 6.8
+  },
+  {
+    "p": 2,
+    "feas_mean_pct": 14.82,
+    "feas_min_pct": 4.59,
+    "feas_max_pct": 25.78,
+    "opt_shots_mean_pct": 6.59,
+    "approx_ratio_mean": 1.0,
+    "time_s": 9.4
+  },
+  {
+    "p": 3,
+    "feas_mean_pct": 16.63,
+    "feas_min_pct": 4.59,
+    "feas_max_pct": 34.67,
+    "opt_shots_mean_pct": 8.95,
+    "approx_ratio_mean": 1.0,
+    "time_s": 10.5
+  }
+]
